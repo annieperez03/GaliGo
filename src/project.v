@@ -1,4 +1,4 @@
-`default_nettype none
+  `default_nettype none
 
 module tt_um_annieperez03_GaliGo (
     input  wire [7:0] ui_in,    // [0]Restart [1]Jump [2]Duck [3]Pause [4]God [5]Hard [6]Pull-up [7]Switch mode
