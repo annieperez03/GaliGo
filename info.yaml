@@ -1,10 +1,10 @@
 
 # Tiny Tapeout project information
 project:
-  title:        ""      # Project title
-  author:       ""      # Your name
+  title:        "GaliGo"      # Project title
+  author:       "Annie Pérez-Rosario"      # Your name
   discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
-  description:  ""      # One line description of what your project does
+  description:  "Retro VGA side-scroller where Galileo dodges drones, Tesla coils, and pendulums across Guatemala"      # One line description of what your project does
   language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
   clock_hz:     25175000       # Clock frequency in Hz (or 0 if not applicable)
 
@@ -12,7 +12,7 @@ project:
   tiles: "1x1"          # Valid values: 1x1, 1x2, 2x2, 3x2, 4x2, 6x2 or 8x2
 
   # Your top module name must start with "tt_um_". Make it unique by including your github username:
-  top_module:  "tt_um_vga_example"
+  top_module:  "tt_um_annieperez03_GaliGo"
   
   # List your project's source files here. Source files must be in ./src and you must list each source file separately, one per line:
   source_files:
@@ -22,14 +22,14 @@ project:
 # The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.
 pinout:
   # Inputs
-  ui[0]: ""
-  ui[1]: ""
-  ui[2]: ""
-  ui[3]: ""
-  ui[4]: ""
-  ui[5]: ""
-  ui[6]: ""
-  ui[7]: ""
+  ui[0]: "Restart button"
+  ui[1]: "Jump button"
+  ui[2]: "Duck / Fast-fall button"
+  ui[3]: "Pause button"
+  ui[4]: "God mode (invincibility)"
+  ui[5]: "Hard mode (faster speed)"
+  ui[6]: "Active-low input polarity (pull-up buttons)"
+  ui[7]: "Switch mode (toggle edge detection)"
 
   # Outputs
   uo[0]: "R1"
