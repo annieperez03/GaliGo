@@ -1,6 +1,6 @@
 `default_nettype none
 
-module tt_um_vga_example (
+module tt_um_annieperez03_GaliGo (
     input  wire [7:0] ui_in,    // [0]Reiniciar [1]Saltar [2]Agachar [3]Pausa [4]Invencible [5]Difícil [6]Pull-up [7]Modo Switch
     output wire [7:0] uo_out,   // Salidas dedicadas: Tiny VGA Pmod
     input  wire [7:0] uio_in,   // IOs: Ruta de entrada
