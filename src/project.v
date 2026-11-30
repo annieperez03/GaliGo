@@ -57,7 +57,8 @@ module tt_um_annieperez03_GaliGo (
     // =========================================================================
     wire       hsync, vsync, display_on;
     wire [9:0] hpos, vpos;
-    reg  [1:0] R, G, B;
+    reg [1:0] R, G, B;
+    reg       hsync_d, vsync_d;
 
     hvsync_generator hvsync_gen (
         .clk        (clk),
@@ -69,7 +70,7 @@ module tt_um_annieperez03_GaliGo (
         .vpos       (vpos)
     );
 
-    assign uo_out  = {hsync, B[0], G[0], R[0], vsync, B[1], G[1], R[1]};
+    assign uo_out  = {hsync_d, B[0], G[0], R[0], vsync_d, B[1], G[1], R[1]};
     assign uio_out = 8'b0;
     assign uio_oe  = 8'b0;
 
@@ -710,22 +711,21 @@ module tt_um_annieperez03_GaliGo (
     localparam [9:0] QUETZAL_Y = 10'd104;
     wire in_quetzal = (hpos >= QUETZAL_X) && (hpos < QUETZAL_X + 10'd48) &&
                       (vpos >= QUETZAL_Y) && (vpos < QUETZAL_Y + 10'd30);
-    wire [9:0] q_rel_x = hpos - QUETZAL_X;
-    wire [9:0] q_rel_y = vpos - QUETZAL_Y;
-    wire [3:0] q_dx    = (q_rel_x < 10'd3)  ? 4'd0  : (q_rel_x < 10'd6)  ? 4'd1  :
-                         (q_rel_x < 10'd9)  ? 4'd2  : (q_rel_x < 10'd12) ? 4'd3  :
-                         (q_rel_x < 10'd15) ? 4'd4  : (q_rel_x < 10'd18) ? 4'd5  :
-                         (q_rel_x < 10'd21) ? 4'd6  : (q_rel_x < 10'd24) ? 4'd7  :
-                         (q_rel_x < 10'd27) ? 4'd8  : (q_rel_x < 10'd30) ? 4'd9  :
-                         (q_rel_x < 10'd33) ? 4'd10 : (q_rel_x < 10'd36) ? 4'd11 :
-                         (q_rel_x < 10'd39) ? 4'd12 : (q_rel_x < 10'd42) ? 4'd13 :
-                         (q_rel_x < 10'd45) ? 4'd14 : 4'd15;
-    wire [3:0] q_dy    = (q_rel_y < 10'd3)  ? 4'd0 : (q_rel_y < 10'd6)  ? 4'd1 :
-                         (q_rel_y < 10'd9)  ? 4'd2 : (q_rel_y < 10'd12) ? 4'd3 :
-                         (q_rel_y < 10'd15) ? 4'd4 : (q_rel_y < 10'd18) ? 4'd5 :
-                         (q_rel_y < 10'd21) ? 4'd6 : (q_rel_y < 10'd24) ? 4'd7 :
-                         (q_rel_y < 10'd27) ? 4'd8 : 4'd9;
-
+    wire [5:0] q_x6 = hpos[5:0] - QUETZAL_X[5:0];
+    wire [4:0] q_y5 = vpos[4:0] - QUETZAL_Y[4:0];
+    wire [3:0] q_dx = (q_x6 < 6'd3)  ? 4'd0  : (q_x6 < 6'd6)  ? 4'd1  :
+                      (q_x6 < 6'd9)  ? 4'd2  : (q_x6 < 6'd12) ? 4'd3  :
+                      (q_x6 < 6'd15) ? 4'd4  : (q_x6 < 6'd18) ? 4'd5  :
+                      (q_x6 < 6'd21) ? 4'd6  : (q_x6 < 6'd24) ? 4'd7  :
+                      (q_x6 < 6'd27) ? 4'd8  : (q_x6 < 6'd30) ? 4'd9  :
+                      (q_x6 < 6'd33) ? 4'd10 : (q_x6 < 6'd36) ? 4'd11 :
+                      (q_x6 < 6'd39) ? 4'd12 : (q_x6 < 6'd42) ? 4'd13 :
+                      (q_x6 < 6'd45) ? 4'd14 : 4'd15;
+    wire [3:0] q_dy = (q_y5 < 5'd3)  ? 4'd0 : (q_y5 < 5'd6)  ? 4'd1 :
+                      (q_y5 < 5'd9)  ? 4'd2 : (q_y5 < 5'd12) ? 4'd3 :
+                      (q_y5 < 5'd15) ? 4'd4 : (q_y5 < 5'd18) ? 4'd5 :
+                      (q_y5 < 5'd21) ? 4'd6 : (q_y5 < 5'd24) ? 4'd7 :
+                      (q_y5 < 5'd27) ? 4'd8 : 4'd9;
     reg [15:0] q_b1, q_b0;
     always @(*) begin
         q_b1 = 16'b0;
@@ -1005,10 +1005,19 @@ module tt_um_annieperez03_GaliGo (
         end
     end
 
-    always @(*) begin
-        R = pixel_color[5:4];
-        G = pixel_color[3:2];
-        B = pixel_color[1:0];
+    always @(posedge clk) begin
+    if (!rst_n) begin
+        R       <= 2'b00;
+        G       <= 2'b00;
+        B       <= 2'b00;
+        hsync_d <= 1'b1;
+        vsync_d <= 1'b1;
+    end else begin
+        R       <= pixel_color[5:4];
+        G       <= pixel_color[3:2];
+        B       <= pixel_color[1:0];
+        hsync_d <= hsync;
+        vsync_d <= vsync;
     end
-
+end
 endmodule
