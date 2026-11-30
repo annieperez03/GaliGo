@@ -9,7 +9,7 @@ You can also include images in this folder and reference them in the markdown. E
 
 ## How it works
 
-**GaliGo** is a 640x480 @ 60 Hz hardware VGA side-scroller game written in pure Verilog without framebuffers or external memory, designed to fit inside a single 1x2 Tiny Tapeout tile.
+**GaliGo** is a 640x480 @ 60 Hz hardware VGA side-scroller game written in pure Verilog without framebuffers or external memory, designed to fit inside a 1x2 Tiny Tapeout tile.
 
 The player guides Galileo across a pixel-art landscape inspired by **Universidad Galileo** and **Guatemala**, featuring Volcán de Agua, Volcán de Fuego, the Santa Catalina Arch, the Universidad Galileo campus building, the Guatemalan flag, Tikal Temple I, and an animated flying Quetzal.
 
