@@ -15,7 +15,7 @@ module tt_um_annieperez03_GaliGo (
     // 1. CALIBRATION PARAMETERS (2x Scale: 32x40 and 32x32 px sprites)
     // =========================================================================
     localparam [9:0] GROUND_Y         = 10'd420;
-    localparam [9:0] GALILEO_X        = 10'd90;
+    localparam [9:0] GALILEO_X        = 10'd96;
     localparam [9:0] GALILEO_GROUND_Y = 10'd380;
     localparam [9:0] GALILEO_DUCK_Y   = 10'd396;
 
@@ -308,10 +308,9 @@ module tt_um_annieperez03_GaliGo (
     wire in_galileo = (hpos >= GALILEO_X) && (hpos < GALILEO_X + 10'd32) &&
                       (vpos >= gal_draw_y) && (vpos < gal_draw_y + gal_draw_h);
 
-    wire [4:0] gal_rel_x  = hpos[4:0] - GALILEO_X[4:0];
-    wire [5:0] gal_rel_y  = vpos[5:0] - gal_draw_y[5:0];
-    wire [3:0] gal_dx     = gal_rel_x[4:1];
-    wire [4:0] gal_dy_raw = gal_rel_y[5:1];
+    wire [3:0] gal_dx     = hpos[4:1];
+    wire [2:0] gal_sx     = gal_dx[3] ? gal_dx[2:0] : ~gal_dx[2:0];
+    wire [4:0] gal_dy_raw = (vpos[5:1] - gal_draw_y[5:1]) - {4'd0, (~vpos[0] & gal_draw_y[0])};
     wire [4:0] gal_dy     = (is_ducking && (gal_dy_raw >= 5'd8)) ? (gal_dy_raw + 5'd8) : gal_dy_raw;
 
     reg [15:0] gal_b1, gal_b0;
@@ -319,24 +318,24 @@ module tt_um_annieperez03_GaliGo (
         gal_b1 = 16'b0;
         gal_b0 = 16'b0;
         case (gal_dy)
-            5'd0:  begin gal_b1 = 16'b0000_0111_1110_0000; gal_b0 = 16'b0000_0000_0000_0000; end
-            5'd1:  begin gal_b1 = 16'b0000_1100_0011_0000; gal_b0 = 16'b0000_0011_1100_0000; end
-            5'd2:  begin gal_b1 = 16'b0001_1000_0001_1000; gal_b0 = 16'b0000_0111_1110_0000; end
-            5'd3:  begin gal_b1 = 16'b0001_0000_0000_1000; gal_b0 = 16'b0000_1111_1111_0000; end
-            5'd4:  begin gal_b1 = 16'b0001_0110_0110_1000; gal_b0 = 16'b0000_1001_1001_0000; end
-            5'd5:  begin gal_b1 = 16'b0001_0010_0010_1000; gal_b0 = 16'b0000_1111_1111_0000; end
-            5'd6:  begin gal_b1 = 16'b0001_1000_0001_1000; gal_b0 = 16'b0000_0111_1110_0000; end
-            5'd7:  begin gal_b1 = 16'b0001_1111_1111_1000; gal_b0 = 16'b0000_0000_0000_0000; end
-            5'd8:  begin gal_b1 = 16'b0000_1111_1111_0000; gal_b0 = 16'b0000_0000_0000_0000; end
-            5'd9:  begin gal_b1 = 16'b0000_0111_1110_0000; gal_b0 = 16'b0000_0000_0000_0000; end
-            5'd10: begin gal_b1 = 16'b0001_1111_1111_1000; gal_b0 = 16'b0001_1000_0001_1000; end
-            5'd11: begin gal_b1 = 16'b0011_1111_1111_1100; gal_b0 = 16'b0011_1100_0011_1100; end
-            5'd12: begin gal_b1 = 16'b0011_1111_1111_1100; gal_b0 = 16'b0011_1111_1111_1100; end
-            5'd13: begin gal_b1 = 16'b0011_1111_1111_1100; gal_b0 = 16'b0011_1111_1111_1100; end
-            5'd14: begin gal_b1 = 16'b0001_1111_1111_1000; gal_b0 = 16'b0001_1111_1111_1000; end
-            5'd15: begin gal_b1 = 16'b0001_1111_1111_1000; gal_b0 = 16'b0001_1111_1111_1000; end
-            5'd16: begin gal_b1 = 16'b0001_1111_1111_1000; gal_b0 = 16'b0001_1111_1111_1000; end
-            5'd17: begin gal_b1 = 16'b0001_1110_0111_1000; gal_b0 = 16'b0001_1110_0111_1000; end
+            5'd0:  begin gal_b1[7:0] = 8'b0000_0111; end
+            5'd1:  begin gal_b1[7:0] = 8'b0000_1100; gal_b0[7:0] = 8'b0000_0011; end
+            5'd2:  begin gal_b1[7:0] = 8'b0001_1000; gal_b0[7:0] = 8'b0000_0111; end
+            5'd3:  begin gal_b1[7:0] = 8'b0001_0000; gal_b0[7:0] = 8'b0000_1111; end
+            5'd4:  begin gal_b1[7:0] = 8'b0001_0110; gal_b0[7:0] = 8'b0000_1001; end
+            5'd5:  begin gal_b1[7:0] = 8'b0001_0010; gal_b0[7:0] = 8'b0000_1111; end
+            5'd6:  begin gal_b1[7:0] = 8'b0001_1000; gal_b0[7:0] = 8'b0000_0111; end
+            5'd7:  begin gal_b1[7:0] = 8'b0001_1111; end
+            5'd8:  begin gal_b1[7:0] = 8'b0000_1111; end
+            5'd9:  begin gal_b1[7:0] = 8'b0000_0111; end
+            5'd10: begin gal_b1[7:0] = 8'b0001_1111; gal_b0[7:0] = 8'b0001_1000; end
+            5'd11: begin gal_b1[7:0] = 8'b0011_1111; gal_b0[7:0] = 8'b0011_1100; end
+            5'd12,
+            5'd13: begin gal_b1[7:0] = 8'b0011_1111; gal_b0[7:0] = 8'b0011_1111; end
+            5'd14,
+            5'd15,
+            5'd16: begin gal_b1[7:0] = 8'b0001_1111; gal_b0[7:0] = 8'b0001_1111; end
+            5'd17: begin gal_b1[7:0] = 8'b0001_1110; gal_b0[7:0] = 8'b0001_1110; end
             5'd18: begin
                 if (frame_cnt[3] && on_ground) begin
                     gal_b1 = 16'b0001_1100_0000_1100; gal_b0 = 16'b0001_1100_0000_1100;
@@ -346,16 +345,19 @@ module tt_um_annieperez03_GaliGo (
             end
             5'd19: begin
                 if (frame_cnt[3] && on_ground) begin
-                    gal_b1 = 16'b0011_1000_0000_1110; gal_b0 = 16'b0000_0000_0000_0000;
+                    gal_b1 = 16'b0011_1000_0000_1110;
                 end else begin
-                    gal_b1 = 16'b0000_1110_0111_0000; gal_b0 = 16'b0000_0000_0000_0000;
+                    gal_b1 = 16'b0000_1110_0111_0000;
                 end
             end
             default: begin gal_b1 = 16'b0; gal_b0 = 16'b0; end
         endcase
     end
 
-    wire [1:0] gal_pix = in_galileo ? {gal_b1[~gal_dx], gal_b0[~gal_dx]} : 2'b00;
+    wire       gal_use_half = (gal_dy < 5'd18);
+    wire [1:0] gal_pix      = !in_galileo   ? 2'b00 :
+                              gal_use_half  ? {gal_b1[{1'b0, gal_sx}], gal_b0[{1'b0, gal_sx}]} :
+                                              {gal_b1[~gal_dx], gal_b0[~gal_dx]};
 
     // =========================================================================
     // 6. OBSTACLES: NUT, CAPACITOR, TESLA COIL, DRONE & PENDULUM
@@ -371,24 +373,22 @@ module tt_um_annieperez03_GaliGo (
     wire [1:0] active_obs_type    = in_obs1 ? obs1_type     : obs2_type;
     wire       active_obs_explode = in_obs1 ? obs1_exploded : obs2_exploded;
 
-    wire [4:0] obs_rel_x = hpos[4:0] - active_obs_x5;
-    wire [5:0] obs_rel_y = vpos[5:0] - active_obs_y6;
-    wire [3:0] obs_dx    = obs_rel_x[4:1];
-    wire [4:0] obs_dy_32 = obs_rel_y[5:1];
+    wire [3:0] obs_dx    = (hpos[4:1] - active_obs_x5[4:1]) - {3'd0, (~hpos[0] & active_obs_x5[0])};
+    wire [2:0] obs_sx    = obs_dx[3] ? obs_dx[2:0] : ~obs_dx[2:0];
+    wire [4:0] obs_dy_32 = (vpos[5:1] - active_obs_y6[5:1]) - {4'd0, (~vpos[0] & active_obs_y6[0])};
     wire [3:0] obs_dy    = obs_dy_32[3:0];
     wire [2:0] obs_row   = obs_dy[3] ? ~obs_dy[2:0] : obs_dy[2:0];
 
-    reg [15:0] gear_bits;
+    reg [7:0] gear_half;
     always @(*) begin
         case (obs_row)
-            3'd0: gear_bits = 16'b0000_0011_1100_0000;
-            3'd1: gear_bits = 16'b0001_0011_1100_1000;
-            3'd2: gear_bits = 16'b0011_1111_1111_1100;
-            3'd3: gear_bits = 16'b0011_1111_1111_1100;
-            3'd4: gear_bits = 16'b0001_1110_0111_1000;
-            3'd5: gear_bits = 16'b0111_1100_0011_1110;
-            3'd6: gear_bits = 16'b1111_1000_0001_1111;
-            3'd7: gear_bits = 16'b1111_1000_0001_1111;
+            3'd0: gear_half = 8'b0000_0011;
+            3'd1: gear_half = 8'b0001_0011;
+            3'd2,
+            3'd3: gear_half = 8'b0011_1111;
+            3'd4: gear_half = 8'b0001_1110;
+            3'd5: gear_half = 8'b0111_1100;
+            default: gear_half = 8'b1111_1000;
         endcase
     end
 
@@ -400,9 +400,9 @@ module tt_um_annieperez03_GaliGo (
             case (obs_dy)
                 4'd0:  begin cap_b1 = 16'b0001_0010_0100_1000; cap_b0 = 16'b0001_0010_0100_1000; end
                 4'd1:  begin cap_b1 = 16'b0000_1111_1111_0000; cap_b0 = 16'b0000_1111_1111_0000; end
-                4'd2:  begin cap_b1 = 16'b0011_1111_1111_1100; cap_b0 = 16'b0011_1111_1111_1100; end
-                4'd3:  begin cap_b1 = 16'b0111_1111_1111_1110; cap_b0 = 16'b0111_1111_1111_1110; end
+                4'd2,
                 4'd4:  begin cap_b1 = 16'b0011_1111_1111_1100; cap_b0 = 16'b0011_1111_1111_1100; end
+                4'd3:  begin cap_b1 = 16'b0111_1111_1111_1110; cap_b0 = 16'b0111_1111_1111_1110; end
                 4'd5:  begin cap_b1 = 16'b0001_1111_1111_1000; cap_b0 = 16'b0001_1111_1111_1000; end
                 4'd6:  begin cap_b1 = 16'b0010_1111_1111_0100; cap_b0 = 16'b0010_1111_1111_0100; end
                 4'd7:  begin cap_b1 = 16'b0001_1011_1101_1000; cap_b0 = 16'b0000_0011_1100_0000; end
@@ -410,10 +410,8 @@ module tt_um_annieperez03_GaliGo (
                 4'd9,
                 4'd10,
                 4'd11: begin cap_b1 = 16'b0000_1111_1100_0000; cap_b0 = 16'b0000_0000_0011_0000; end
-                4'd12: begin cap_b1 = 16'b0000_1111_1111_0000; cap_b0 = 16'b0000_0000_0000_0000; end
-                4'd13,
-                4'd14,
-                4'd15: begin cap_b1 = 16'b0000_0000_0000_0000; cap_b0 = 16'b0000_0110_0110_0000; end
+                4'd12: begin cap_b1 = 16'b0000_1111_1111_0000; end
+                default: begin cap_b0 = 16'b0000_0110_0110_0000; end
             endcase
         end else begin
             case (obs_dy)
@@ -427,7 +425,7 @@ module tt_um_annieperez03_GaliGo (
                         cap_b1 = 16'b0000_0010_1000_0000; cap_b0 = 16'b0000_0010_1000_0000;
                     end
                 end
-                4'd2:  begin cap_b1 = 16'b0000_0000_0000_0000; cap_b0 = 16'b0000_1111_1111_0000; end
+                4'd2:  begin cap_b0 = 16'b0000_1111_1111_0000; end
                 4'd3,
                 4'd4,
                 4'd5,
@@ -437,10 +435,8 @@ module tt_um_annieperez03_GaliGo (
                 4'd9,
                 4'd10,
                 4'd11: begin cap_b1 = 16'b0000_1111_1100_0000; cap_b0 = 16'b0000_0000_0011_0000; end
-                4'd12: begin cap_b1 = 16'b0000_1111_1111_0000; cap_b0 = 16'b0000_0000_0000_0000; end
-                4'd13,
-                4'd14,
-                4'd15: begin cap_b1 = 16'b0000_0000_0000_0000; cap_b0 = 16'b0000_0110_0110_0000; end
+                4'd12: begin cap_b1 = 16'b0000_1111_1111_0000; end
+                default: begin cap_b0 = 16'b0000_0110_0110_0000; end
             endcase
         end
     end
@@ -465,64 +461,54 @@ module tt_um_annieperez03_GaliGo (
                 end
             end
             4'd2,
-            4'd4:  begin tesla_b1 = 16'b0000_0000_0000_0000; tesla_b0 = 16'b0001_1111_1111_1000; end
+            4'd4:  begin tesla_b0 = 16'b0001_1111_1111_1000; end
             4'd3:  begin tesla_b1 = 16'b0000_0011_1100_0000; tesla_b0 = 16'b0011_1111_1111_1100; end
             4'd5,
             4'd7,
             4'd9,
-            4'd11: begin tesla_b1 = 16'b0000_0111_1110_0000; tesla_b0 = 16'b0000_0000_0000_0000; end
+            4'd11: begin tesla_b1 = 16'b0000_0111_1110_0000; end
             4'd6,
             4'd8,
-            4'd10: begin tesla_b1 = 16'b0000_0000_0000_0000; tesla_b0 = 16'b0000_0111_1110_0000; end
+            4'd10: begin tesla_b0 = 16'b0000_0111_1110_0000; end
             4'd12: begin tesla_b1 = 16'b0000_1111_1111_0000; tesla_b0 = 16'b0000_1111_1111_0000; end
-            4'd13: begin tesla_b1 = 16'b0001_1111_1111_1000; tesla_b0 = 16'b0000_0000_0000_0000; end
-            4'd14,
-            4'd15: begin tesla_b1 = 16'b0011_1111_1111_1100; tesla_b0 = 16'b0000_0000_0000_0000; end
+            4'd13: begin tesla_b1 = 16'b0001_1111_1111_1000; end
+            default: begin tesla_b1 = 16'b0011_1111_1111_1100; end
         endcase
     end
 
-    reg [15:0] drone_b1, drone_b0;
+    reg [7:0] drone_h1, drone_h0;
     always @(*) begin
-        drone_b1 = 16'b0;
-        drone_b0 = 16'b0;
+        drone_h1 = 8'b0;
+        drone_h0 = 8'b0;
         case (obs_dy)
-            4'd3: begin
-                if (frame_cnt[2]) begin
-                    drone_b1 = 16'b0000_0000_0000_0000; drone_b0 = 16'b1111_1100_0011_1111;
-                end else begin
-                    drone_b1 = 16'b0000_0000_0000_0000; drone_b0 = 16'b0011_0000_0000_1100;
-                end
-            end
-            4'd4:  begin drone_b1 = 16'b0000_0000_0000_0000; drone_b0 = 16'b0001_0000_0000_1000; end
-            4'd5:  begin drone_b1 = 16'b0011_1001_1001_1100; drone_b0 = 16'b0000_0000_0000_0000; end
-            4'd6:  begin drone_b1 = 16'b0011_1111_1111_1100; drone_b0 = 16'b0000_0000_0000_0000; end
-            4'd7:  begin drone_b1 = 16'b0000_1111_1111_0000; drone_b0 = 16'b0000_0001_1000_0000; end
-            4'd8:  begin drone_b1 = 16'b0000_0111_1110_0000; drone_b0 = 16'b0000_0000_0000_0000; end
-            4'd9:  begin drone_b1 = 16'b0000_0001_1000_0000; drone_b0 = 16'b0000_0001_1000_0000; end
-            4'd10: begin drone_b1 = 16'b0000_0000_0000_0000; drone_b0 = 16'b0000_0100_0010_0000; end
-            4'd11: begin drone_b1 = 16'b0000_0000_0000_0000; drone_b0 = 16'b0001_1100_0011_1000; end
-            default: begin drone_b1 = 16'b0; drone_b0 = 16'b0; end
+            4'd3:    drone_h0 = frame_cnt[2] ? 8'b1111_1100 : 8'b0011_0000;
+            4'd4:    drone_h0 = 8'b0001_0000;
+            4'd5:    drone_h1 = 8'b0011_1001;
+            4'd6:    drone_h1 = 8'b0011_1111;
+            4'd7:    begin drone_h1 = 8'b0000_1111; drone_h0 = 8'b0000_0001; end
+            4'd8:    drone_h1 = 8'b0000_0111;
+            4'd9:    begin drone_h1 = 8'b0000_0001; drone_h0 = 8'b0000_0001; end
+            4'd10:   drone_h0 = 8'b0000_0100;
+            4'd11:   drone_h0 = 8'b0001_1100;
+            default: begin drone_h1 = 8'b0; drone_h0 = 8'b0; end
         endcase
     end
 
-    reg [15:0] pend_bob_bits;
+    reg [7:0] pend_half;
     always @(*) begin
         case (obs_row)
-            3'd0: pend_bob_bits = 16'b0000_0011_1100_0000;
-            3'd1: pend_bob_bits = 16'b0000_1111_1111_0000;
-            3'd2: pend_bob_bits = 16'b0001_1111_1111_1000;
-            3'd3: pend_bob_bits = 16'b0011_1111_1111_1100;
-            3'd4: pend_bob_bits = 16'b0011_1111_1111_1100;
-            3'd5: pend_bob_bits = 16'b0111_1111_1111_1110;
-            3'd6: pend_bob_bits = 16'b0111_1111_1111_1110;
-            3'd7: pend_bob_bits = 16'b0111_1111_1111_1110;
+            3'd0:    pend_half = 8'b0000_0011;
+            3'd1:    pend_half = 8'b0000_1111;
+            3'd2:    pend_half = 8'b0001_1111;
+            3'd3,
+            3'd4:    pend_half = 8'b0011_1111;
+            default: pend_half = 8'b0111_1111;
         endcase
     end
 
     wire pend_top_bar = (obs_dy_32 < 5'd2) && (obs_dx >= 4'd3) && (obs_dx <= 4'd12);
-    wire pend_rod     = (obs_dy_32 >= 5'd2) && (obs_dy_32 < 5'd16) &&
-                        ((obs_dx == 4'd7) || (obs_dx == 4'd8));
-    wire pend_bob     = (obs_dy_32 >= 5'd16) && pend_bob_bits[~obs_dx];
+    wire pend_rod     = (obs_dy_32 >= 5'd2) && (obs_dy_32 < 5'd16) && (obs_sx == 3'd0);
+    wire pend_bob     = (obs_dy_32 >= 5'd16) && pend_half[obs_sx];
 
     wire is_in_obs    = in_obs1 || in_obs2;
     wire is_pendulum  = is_in_obs && (active_obs_lvl == 2'd2) && (active_obs_type == 2'd3);
@@ -533,10 +519,10 @@ module tt_um_annieperez03_GaliGo (
     wire is_gear      = is_in_obs && !is_pendulum && !is_drone && !is_tesla && !is_capacitor;
 
     wire       pend_pix  = is_pendulum && (pend_top_bar || pend_rod || pend_bob);
-    wire [1:0] drone_pix = is_drone     ? {drone_b1[~obs_dx], drone_b0[~obs_dx]} : 2'b00;
+    wire [1:0] drone_pix = is_drone     ? {drone_h1[obs_sx], drone_h0[obs_sx]} : 2'b00;
     wire [1:0] tesla_pix = is_tesla     ? {tesla_b1[~obs_dx], tesla_b0[~obs_dx]} : 2'b00;
     wire [1:0] cap_pix   = is_capacitor ? {cap_b1[~obs_dx],   cap_b0[~obs_dx]}   : 2'b00;
-    wire       gear_pix  = is_gear      && gear_bits[~obs_dx];
+    wire       gear_pix  = is_gear      && gear_half[obs_sx];
 
     // =========================================================================
     // 7. COMPACT 3x5 FONT DECODER (HUD SCORE, "GAME OVER", "PAUSE", "GALILEO")
@@ -579,18 +565,13 @@ module tt_um_annieperez03_GaliGo (
         end
     endfunction
 
-    // 7A. Score (4 digits, 4x scaled)
-    localparam [9:0] SCORE_X = 10'd560;
-    localparam [9:0] SCORE_Y = 10'd20;
+    // 7A. Score (4 digits, 4x scaled, aligned at X=576, Y=16 -> zero subtractors)
+    wire in_score = (hpos >= 10'd576) && (hpos < 10'd640) &&
+                    (vpos >= 10'd16)  && (vpos < 10'd36);
 
-    wire in_score = (hpos >= SCORE_X) && (hpos < SCORE_X + 10'd64) &&
-                    (vpos >= SCORE_Y) && (vpos < SCORE_Y + 10'd20);
-
-    wire [5:0] sc_rel_x  = hpos[5:0] - SCORE_X[5:0];
-    wire [4:0] sc_rel_y  = vpos[4:0] - SCORE_Y[4:0];
-    wire [1:0] digit_idx = sc_rel_x[5:4];
-    wire [1:0] font_x    = sc_rel_x[3:2];
-    wire [2:0] font_y    = sc_rel_y[4:2];
+    wire [1:0] digit_idx = hpos[5:4];
+    wire [1:0] font_x    = hpos[3:2];
+    wire [2:0] font_y    = vpos[4:2];
 
     reg [3:0] cur_digit;
     always @(*) begin
@@ -605,19 +586,17 @@ module tt_um_annieperez03_GaliGo (
     wire [2:0] sc_row_bits = font_row({1'b0, cur_digit}, font_y);
     wire       score_pix   = in_score && (font_x < 2'd3) && sc_row_bits[2'd2 - font_x];
 
-    // 7B. "GAME OVER" & "PAUSE" Banners (8x scaled)
-    wire go_box    = game_over && (hpos >= 10'd164) && (hpos < 10'd476) &&
-                                  (vpos >= 10'd128) && (vpos < 10'd192);
-    wire go_border = go_box && (hpos < 10'd168 || hpos >= 10'd472 ||
-                                vpos < 10'd132 || vpos >= 10'd188);
+    // 7B. "GAME OVER" & "PAUSE" Banners (8x scaled, aligned to 32px X / 8px Y grid)
+    wire go_box    = game_over && (hpos >= 10'd176) && (hpos < 10'd488) &&
+                                  (vpos >= 10'd132) && (vpos < 10'd196);
+    wire go_border = go_box && (hpos < 10'd180 || hpos >= 10'd484 ||
+                                vpos < 10'd136 || vpos >= 10'd192);
 
-    wire in_go_text   = game_over && (hpos >= 10'd180) && (hpos < 10'd460) &&
-                                     (vpos >= 10'd140) && (vpos < 10'd180);
-    wire [8:0] go_rel_x = hpos[8:0] - 9'd180;
-    wire [5:0] go_rel_y = vpos[5:0] - 6'd12;
-    wire [3:0] go_char  = go_rel_x[8:5];
-    wire [1:0] go_fx    = go_rel_x[4:3];
-    wire [2:0] go_fy    = go_rel_y[5:3];
+    wire in_go_text  = game_over && (hpos >= 10'd192) && (hpos < 10'd472) &&
+                                    (vpos >= 10'd144) && (vpos < 10'd184);
+    wire [3:0] go_char = hpos[8:5] - 4'd6;
+    wire [1:0] go_fx   = hpos[4:3];
+    wire [2:0] go_fy   = vpos[5:3] - 3'd2;
 
     reg [4:0] go_glyph;
     always @(*) begin
@@ -637,18 +616,16 @@ module tt_um_annieperez03_GaliGo (
     wire [2:0] go_row_bits = font_row(go_glyph, go_fy);
     wire       go_text_pix = in_go_text && (go_fx < 2'd3) && go_row_bits[2'd2 - go_fx];
 
-    wire pz_box    = (paused && !game_over) && (hpos >= 10'd228) && (hpos < 10'd412) &&
-                                               (vpos >= 10'd128) && (vpos < 10'd192);
-    wire pz_border = pz_box && (hpos < 10'd232 || hpos >= 10'd408 ||
-                                vpos < 10'd132 || vpos >= 10'd188);
+    wire pz_box    = (paused && !game_over) && (hpos >= 10'd240) && (hpos < 10'd424) &&
+                                               (vpos >= 10'd132) && (vpos < 10'd196);
+    wire pz_border = pz_box && (hpos < 10'd244 || hpos >= 10'd420 ||
+                                vpos < 10'd136 || vpos >= 10'd192);
 
-    wire in_pz_text   = (paused && !game_over) && (hpos >= 10'd244) && (hpos < 10'd396) &&
-                                                  (vpos >= 10'd140) && (vpos < 10'd180);
-    wire [7:0] pz_rel_x = hpos[7:0] - 8'd244;
-    wire [5:0] pz_rel_y = vpos[5:0] - 6'd12;
-    wire [2:0] pz_char  = pz_rel_x[7:5];
-    wire [1:0] pz_fx    = pz_rel_x[4:3];
-    wire [2:0] pz_fy    = pz_rel_y[5:3];
+    wire in_pz_text  = (paused && !game_over) && (hpos >= 10'd256) && (hpos < 10'd408) &&
+                                                 (vpos >= 10'd144) && (vpos < 10'd184);
+    wire [2:0] pz_char = hpos[7:5];
+    wire [1:0] pz_fx   = hpos[4:3];
+    wire [2:0] pz_fy   = vpos[5:3] - 3'd2;
 
     reg [4:0] pz_glyph;
     always @(*) begin
@@ -677,16 +654,11 @@ module tt_um_annieperez03_GaliGo (
     wire volcano_smoke = ((hpos >= 10'd522 && hpos < 10'd538 && vpos >= 10'd176 && vpos < 10'd190) ||
                           (hpos >= 10'd534 && hpos < 10'd560 && vpos >= 10'd162 && vpos < 10'd178));
 
-    localparam [9:0] QUETZAL_X = 10'd156;
-    localparam [9:0] QUETZAL_Y = 10'd104;
-    wire in_quetzal = (hpos >= QUETZAL_X) && (hpos < QUETZAL_X + 10'd48) &&
-                      (vpos >= QUETZAL_Y) && (vpos < QUETZAL_Y + 10'd30);
-    wire [5:0]  q_x6   = hpos[5:0] - QUETZAL_X[5:0];
-    wire [4:0]  q_y5   = vpos[4:0] - QUETZAL_Y[4:0];
-    wire [11:0] q_xmul = q_x6 * 6'd43;
-    wire [10:0] q_ymul = q_y5 * 6'd43;
-    wire [3:0]  q_dx   = q_xmul[10:7];
-    wire [3:0]  q_dy   = q_ymul[10:7];
+    // Flying Quetzal (16x10 scaled 2x = 32x20 px at X=160, Y=108 -> zero multipliers)
+    wire in_quetzal = (hpos >= 10'd160) && (hpos < 10'd192) &&
+                      (vpos >= 10'd108) && (vpos < 10'd128);
+    wire [3:0] q_dx = hpos[4:1];
+    wire [3:0] q_dy = vpos[4:1] - 4'd6;
 
     reg [15:0] q_b1, q_b0;
     always @(*) begin
@@ -716,6 +688,7 @@ module tt_um_annieperez03_GaliGo (
     end
     wire [1:0] quetzal_pix = in_quetzal ? {q_b1[~q_dx], q_b0[~q_dx]} : 2'b00;
 
+    // Guatemalan Volcanoes (Volcán de Agua & Volcán de Fuego)
     wire volcano_1 = (vpos >= 10'd180) && (vpos < GROUND_Y) &&
                      ({1'b0, hpos} + {1'b0, vpos} >= 11'd290) &&
                      ({1'b0, hpos} + 11'd70 <= {1'b0, vpos});
@@ -723,6 +696,7 @@ module tt_um_annieperez03_GaliGo (
                      ({1'b0, hpos} + {1'b0, vpos} >= 11'd720) &&
                      ({1'b0, hpos} <= {1'b0, vpos} + 11'd340);
 
+    // Santa Catalina Arch
     wire arch_hole   = (hpos >= 10'd62  && hpos < 10'd94  && vpos >= 10'd362 && vpos < GROUND_Y) ||
                        (hpos >= 10'd66  && hpos < 10'd90  && vpos >= 10'd352 && vpos < 10'd362);
     wire arch_body   = (hpos >= 10'd40  && hpos < 10'd116 && vpos >= 10'd304 && vpos < GROUND_Y) && !arch_hole;
@@ -733,6 +707,7 @@ module tt_um_annieperez03_GaliGo (
                         (hpos >= 10'd44 && hpos < 10'd48  && vpos >= 10'd308 && vpos < GROUND_Y) ||
                         (hpos >= 10'd108 && hpos < 10'd112 && vpos >= 10'd308 && vpos < GROUND_Y));
 
+    // Universidad Galileo Building
     wire in_building = (hpos >= 10'd184 && hpos < 10'd436 && vpos >= 10'd244 && vpos < GROUND_Y);
     wire bldg_roof   = (hpos >= 10'd180 && hpos < 10'd440 && vpos >= 10'd244 && vpos < 10'd254);
     wire bldg_stripe = in_building &&
@@ -741,17 +716,15 @@ module tt_um_annieperez03_GaliGo (
                         (vpos >= 10'd358 && vpos < 10'd366));
     wire bldg_door   = (hpos >= 10'd294 && hpos < 10'd326 && vpos >= 10'd392 && vpos < GROUND_Y);
 
-    wire bldg_sign_box    = (hpos >= 10'd246 && hpos < 10'd374 && vpos >= 10'd256 && vpos < 10'd288);
+    wire bldg_sign_box    = (hpos >= 10'd246 && hpos < 10'd374 && vpos >= 10'd258 && vpos < 10'd290);
     wire bldg_sign_border = bldg_sign_box &&
-                            (hpos < 10'd248 || hpos >= 10'd372 || vpos < 10'd258 || vpos >= 10'd286);
+                            (hpos < 10'd248 || hpos >= 10'd372 || vpos < 10'd260 || vpos >= 10'd288);
 
     wire in_sign_text = (hpos >= 10'd256) && (hpos < 10'd368) &&
-                        (vpos >= 10'd262) && (vpos < 10'd282);
-    wire [6:0] sg_rel_x  = hpos[6:0];
-    wire [4:0] sg_rel_y  = vpos[4:0] - 5'd6;
-    wire [2:0] sg_char   = sg_rel_x[6:4];
-    wire [1:0] sg_fx     = sg_rel_x[3:2];
-    wire [2:0] sg_fy     = sg_rel_y[4:2];
+                        (vpos >= 10'd264) && (vpos < 10'd284);
+    wire [2:0] sg_char = hpos[6:4];
+    wire [1:0] sg_fx   = hpos[3:2];
+    wire [2:0] sg_fy   = vpos[4:2] - 3'd2;
 
     reg [4:0] sg_glyph;
     always @(*) begin
@@ -778,11 +751,13 @@ module tt_um_annieperez03_GaliGo (
                         (vpos >= 10'd368 && vpos < 10'd382)) &&
                        (hpos[4:2] != 3'b000);
 
+    // Guatemalan Flag
     wire flag_pole  = (hpos >= 10'd456 && hpos < 10'd460 && vpos >= 10'd312 && vpos < GROUND_Y);
     wire in_flag    = (hpos >= 10'd460 && hpos < 10'd508 && vpos >= 10'd316 && vpos < 10'd346);
     wire flag_white = in_flag && (hpos >= 10'd476 && hpos < 10'd492);
     wire flag_crest = in_flag && (hpos >= 10'd481 && hpos < 10'd487 && vpos >= 10'd328 && vpos < 10'd334);
 
+    // Tikal Temple I
     wire tikal_body = ((hpos >= 10'd530 && hpos < 10'd626 && vpos >= 10'd396 && vpos < GROUND_Y) ||
                        (hpos >= 10'd538 && hpos < 10'd618 && vpos >= 10'd374 && vpos < 10'd396) ||
                        (hpos >= 10'd546 && hpos < 10'd610 && vpos >= 10'd354 && vpos < 10'd374) ||
@@ -793,6 +768,7 @@ module tt_um_annieperez03_GaliGo (
     wire tikal_door      = (hpos >= 10'd574 && hpos < 10'd582 && vpos >= 10'd324 && vpos < 10'd336);
     wire tikal_step_line = tikal_stairs && (vpos[2:0] == 3'd0);
 
+    // Campus Tree & Ground
     wire tree_l_trunk = (hpos >= 10'd146 && hpos < 10'd154 && vpos >= 10'd392 && vpos < GROUND_Y);
     wire tree_l_leaf  = ((hpos >= 10'd132 && hpos < 10'd168 && vpos >= 10'd368 && vpos < 10'd392) ||
                          (hpos >= 10'd140 && hpos < 10'd160 && vpos >= 10'd354 && vpos < 10'd368));
@@ -801,283 +777,169 @@ module tt_um_annieperez03_GaliGo (
     wire stone_mortar = (vpos[3:0] == 4'd0) || (ground_scroll == 5'd0);
 
     // =========================================================================
-    // 9. STAGE 1 PIPELINE REGISTERS (Sprite & Background Evaluation)
+    // 9. COMPACT 2-STAGE PIPELINE (Stage 1: FG & BG Colors -> Stage 2: RGB Out)
     // =========================================================================
-    reg       disp_s1, gover_s1, fcnt2_s1, fcnt3_s1;
-    reg       score_s1;
-    reg       go_txt_s1, go_brd_s1, go_box_s1;
-    reg       pz_txt_s1, pz_brd_s1, pz_box_s1;
-    reg [1:0] gal_pix_s1;
-    reg [4:0] gal_dy_s1;
-    reg       pend_pix_s1, pend_top_s1, pend_rod_s1;
-    reg [1:0] drone_pix_s1, tesla_pix_s1, cap_pix_s1;
-    reg       gear_pix_s1;
-    reg [1:0] obs_lvl_s1;
-    reg       obs_chk_s1, obs_exp_s1, cap_flash_s1;
-    reg       gnd_s1, gnd_top_s1, mortar_s1;
-    reg [1:0] quetzal_s1;
-    reg       tree_leaf_s1, tree_trunk_s1;
-    reg       tikal_door_s1, tikal_step_s1, tikal_st_s1, tikal_bd_s1;
-    reg       flag_cr_s1, flag_wh_s1, flag_in_s1, flag_pl_s1;
-    reg       arch_wh_s1, arch_rf_s1, arch_bd_s1;
-    reg       sg_txt_s1, sg_brd_s1, sg_box_s1;
-    reg       bldg_rf_s1, bldg_str_s1, bldg_win_s1, bldg_in_s1;
-    reg       volc_s1, cloud_s1;
+    reg       fg_opaque_comb;
+    reg [5:0] fg_color_comb;
+    reg [5:0] bg_color_comb;
 
-    always @(posedge clk) begin
-        if (!rst_n) begin
-            disp_s1       <= 1'b0;
-            gover_s1      <= 1'b0;
-            fcnt2_s1      <= 1'b0;
-            fcnt3_s1      <= 1'b0;
-            score_s1      <= 1'b0;
-            go_txt_s1     <= 1'b0;
-            go_brd_s1     <= 1'b0;
-            go_box_s1     <= 1'b0;
-            pz_txt_s1     <= 1'b0;
-            pz_brd_s1     <= 1'b0;
-            pz_box_s1     <= 1'b0;
-            gal_pix_s1    <= 2'b00;
-            gal_dy_s1     <= 5'd0;
-            pend_pix_s1   <= 1'b0;
-            pend_top_s1   <= 1'b0;
-            pend_rod_s1   <= 1'b0;
-            drone_pix_s1  <= 2'b00;
-            tesla_pix_s1  <= 2'b00;
-            cap_pix_s1    <= 2'b00;
-            gear_pix_s1   <= 1'b0;
-            obs_lvl_s1    <= 2'd0;
-            obs_chk_s1    <= 1'b0;
-            obs_exp_s1    <= 1'b0;
-            cap_flash_s1  <= 1'b0;
-            gnd_s1        <= 1'b0;
-            gnd_top_s1    <= 1'b0;
-            mortar_s1     <= 1'b0;
-            quetzal_s1    <= 2'b00;
-            tree_leaf_s1  <= 1'b0;
-            tree_trunk_s1 <= 1'b0;
-            tikal_door_s1 <= 1'b0;
-            tikal_step_s1 <= 1'b0;
-            tikal_st_s1   <= 1'b0;
-            tikal_bd_s1   <= 1'b0;
-            flag_cr_s1    <= 1'b0;
-            flag_wh_s1    <= 1'b0;
-            flag_in_s1    <= 1'b0;
-            flag_pl_s1    <= 1'b0;
-            arch_wh_s1    <= 1'b0;
-            arch_rf_s1    <= 1'b0;
-            arch_bd_s1    <= 1'b0;
-            sg_txt_s1     <= 1'b0;
-            sg_brd_s1     <= 1'b0;
-            sg_box_s1     <= 1'b0;
-            bldg_rf_s1    <= 1'b0;
-            bldg_str_s1   <= 1'b0;
-            bldg_win_s1   <= 1'b0;
-            bldg_in_s1    <= 1'b0;
-            volc_s1       <= 1'b0;
-            cloud_s1      <= 1'b0;
-            hsync_d1      <= 1'b1;
-            vsync_d1      <= 1'b1;
-        end else begin
-            disp_s1       <= display_on;
-            gover_s1      <= game_over;
-            fcnt2_s1      <= frame_cnt[2];
-            fcnt3_s1      <= frame_cnt[3];
-            score_s1      <= score_pix;
-            go_txt_s1     <= go_text_pix;
-            go_brd_s1     <= go_border;
-            go_box_s1     <= go_box;
-            pz_txt_s1     <= pz_text_pix;
-            pz_brd_s1     <= pz_border;
-            pz_box_s1     <= pz_box;
-            gal_pix_s1    <= gal_pix;
-            gal_dy_s1     <= gal_dy;
-            pend_pix_s1   <= pend_pix;
-            pend_top_s1   <= pend_top_bar;
-            pend_rod_s1   <= pend_rod;
-            drone_pix_s1  <= drone_pix;
-            tesla_pix_s1  <= tesla_pix;
-            cap_pix_s1    <= cap_pix;
-            gear_pix_s1   <= gear_pix;
-            obs_lvl_s1    <= active_obs_lvl;
-            obs_chk_s1    <= obs_dx[0] ^ obs_dy[0];
-            obs_exp_s1    <= (obs_dy >= 4'd13);
-            cap_flash_s1  <= active_obs_explode && (obs_dy >= 4'd2) && (obs_dy <= 4'd4) &&
-                             (obs_dx >= 4'd6) && (obs_dx <= 4'd9);
-            gnd_s1        <= (vpos >= GROUND_Y);
-            gnd_top_s1    <= (vpos < GROUND_Y + 10'd12);
-            mortar_s1     <= stone_mortar;
-            quetzal_s1    <= quetzal_pix;
-            tree_leaf_s1  <= tree_l_leaf;
-            tree_trunk_s1 <= tree_l_trunk;
-            tikal_door_s1 <= tikal_door;
-            tikal_step_s1 <= tikal_step_line;
-            tikal_st_s1   <= tikal_stairs;
-            tikal_bd_s1   <= tikal_body;
-            flag_cr_s1    <= flag_crest;
-            flag_wh_s1    <= flag_white;
-            flag_in_s1    <= in_flag;
-            flag_pl_s1    <= flag_pole;
-            arch_wh_s1    <= arch_clock || arch_trim;
-            arch_rf_s1    <= arch_roof;
-            arch_bd_s1    <= arch_body || arch_turret;
-            sg_txt_s1     <= sign_text_pix;
-            sg_brd_s1     <= bldg_sign_border;
-            sg_box_s1     <= bldg_sign_box;
-            bldg_rf_s1    <= bldg_roof;
-            bldg_str_s1   <= bldg_stripe;
-            bldg_win_s1   <= bldg_door || bldg_window;
-            bldg_in_s1    <= in_building;
-            volc_s1       <= volcano_1 || volcano_2;
-            cloud_s1      <= cloud_1 || cloud_2 || cloud_3 || volcano_smoke;
-            hsync_d1      <= hsync;
-            vsync_d1      <= vsync;
-        end
-    end
-
-    // =========================================================================
-    // 10. STAGE 2 LAYER PRIORITY & REGISTERED OUTPUTS
-    // =========================================================================
-    reg [5:0] pixel_color;
+    wire obs_chk   = obs_dx[0] ^ obs_dy[0];
+    wire cap_flash = active_obs_explode && (obs_dy >= 4'd2) && (obs_dy <= 4'd4) &&
+                     (obs_dx >= 4'd6) && (obs_dx <= 4'd9);
 
     always @(*) begin
-        if (!disp_s1) begin
-            pixel_color = COL_BLACK;
-        end else if (score_s1) begin
-            pixel_color = COL_WHITE;
-        end else if (go_txt_s1) begin
-            pixel_color = COL_WHITE;
-        end else if (go_brd_s1) begin
-            pixel_color = COL_GOLD;
-        end else if (go_box_s1) begin
-            pixel_color = COL_BLACK;
-        end else if (pz_txt_s1) begin
-            pixel_color = COL_WHITE;
-        end else if (pz_brd_s1) begin
-            pixel_color = COL_GOLD;
-        end else if (pz_box_s1) begin
-            pixel_color = COL_ROBE;
-        end else if (gal_pix_s1 != 2'b00) begin
-            case (gal_pix_s1)
-                2'b01:   pixel_color = COL_SKIN;
-                2'b10:   pixel_color = (gal_dy_s1 == 5'd19) ? COL_WOOD :
-                                       (gal_dy_s1 < 5'd6)   ? COL_GRAY_LIGHT : COL_WHITE;
-                2'b11:   pixel_color = COL_ROBE;
-                default: pixel_color = COL_SKY;
+        fg_opaque_comb = 1'b1;
+        fg_color_comb  = COL_BLACK;
+        if (score_pix) begin
+            fg_color_comb = COL_WHITE;
+        end else if (go_text_pix) begin
+            fg_color_comb = COL_WHITE;
+        end else if (go_border) begin
+            fg_color_comb = COL_GOLD;
+        end else if (go_box) begin
+            fg_color_comb = COL_BLACK;
+        end else if (pz_text_pix) begin
+            fg_color_comb = COL_WHITE;
+        end else if (pz_border) begin
+            fg_color_comb = COL_GOLD;
+        end else if (pz_box) begin
+            fg_color_comb = COL_ROBE;
+        end else if (gal_pix != 2'b00) begin
+            case (gal_pix)
+                2'b01:   fg_color_comb = COL_SKIN;
+                2'b10:   fg_color_comb = (gal_dy == 5'd19) ? COL_WOOD :
+                                         (gal_dy < 5'd6)   ? COL_GRAY_LIGHT : COL_WHITE;
+                2'b11:   fg_color_comb = COL_ROBE;
+                default: fg_color_comb = COL_SKY;
             endcase
-        end else if (pend_pix_s1) begin
-            if (pend_top_s1) begin
-                pixel_color = COL_WOOD;
-            end else if (pend_rod_s1) begin
-                pixel_color = COL_GRAY_LIGHT;
-            end else begin
-                pixel_color = obs_chk_s1 ? COL_GOLD : COL_BRONZE;
-            end
-        end else if (drone_pix_s1 != 2'b00) begin
-            case (drone_pix_s1)
-                2'b01:   pixel_color = COL_GRAY_LIGHT;
-                2'b10:   pixel_color = obs_chk_s1 ? COL_GRAY_DARK : COL_ROBE;
-                2'b11:   pixel_color = fcnt3_s1 ? COL_RED : COL_GOLD;
-                default: pixel_color = COL_SKY;
+        end else if (pend_pix) begin
+            fg_color_comb = pend_top_bar ? COL_WOOD :
+                            pend_rod     ? COL_GRAY_LIGHT :
+                            obs_chk      ? COL_GOLD : COL_BRONZE;
+        end else if (drone_pix != 2'b00) begin
+            case (drone_pix)
+                2'b01:   fg_color_comb = COL_GRAY_LIGHT;
+                2'b10:   fg_color_comb = obs_chk ? COL_GRAY_DARK : COL_ROBE;
+                2'b11:   fg_color_comb = frame_cnt[3] ? COL_RED : COL_GOLD;
+                default: fg_color_comb = COL_SKY;
             endcase
-        end else if (tesla_pix_s1 != 2'b00) begin
-            case (tesla_pix_s1)
-                2'b01:   pixel_color = COL_GRAY_LIGHT;
-                2'b10:   pixel_color = obs_exp_s1 ? COL_GRAY_DARK : COL_BRONZE;
-                2'b11:   pixel_color = (obs_chk_s1 ^ fcnt2_s1) ? COL_WHITE : COL_GOLD;
-                default: pixel_color = COL_SKY;
+        end else if (tesla_pix != 2'b00) begin
+            case (tesla_pix)
+                2'b01:   fg_color_comb = COL_GRAY_LIGHT;
+                2'b10:   fg_color_comb = (obs_dy >= 4'd13) ? COL_GRAY_DARK : COL_BRONZE;
+                2'b11:   fg_color_comb = (obs_chk ^ frame_cnt[2]) ? COL_WHITE : COL_GOLD;
+                default: fg_color_comb = COL_SKY;
             endcase
-        end else if (cap_pix_s1 != 2'b00) begin
-            case (cap_pix_s1)
-                2'b01:   pixel_color = COL_GRAY_LIGHT;
-                2'b10:   pixel_color = COL_GRAY_DARK;
-                2'b11:   pixel_color = cap_flash_s1 ? COL_WHITE :
-                                       (obs_chk_s1 ^ fcnt2_s1) ? COL_GOLD : COL_RED;
-                default: pixel_color = COL_SKY;
+        end else if (cap_pix != 2'b00) begin
+            case (cap_pix)
+                2'b01:   fg_color_comb = COL_GRAY_LIGHT;
+                2'b10:   fg_color_comb = COL_GRAY_DARK;
+                2'b11:   fg_color_comb = cap_flash ? COL_WHITE :
+                                         (obs_chk ^ frame_cnt[2]) ? COL_GOLD : COL_RED;
+                default: fg_color_comb = COL_SKY;
             endcase
-        end else if (gear_pix_s1) begin
-            if (obs_lvl_s1 == 2'd2) begin
-                pixel_color = obs_chk_s1 ? COL_RED : COL_GRAY_DARK;
-            end else if (obs_lvl_s1 == 2'd1) begin
-                pixel_color = obs_chk_s1 ? COL_GOLD : COL_GRAY_DARK;
-            end else begin
-                pixel_color = obs_chk_s1 ? COL_GRAY_LIGHT : COL_GRAY_DARK;
-            end
-        end else if (gnd_s1) begin
-            if (gnd_top_s1) begin
-                pixel_color = COL_GRASS;
-            end else begin
-                pixel_color = mortar_s1 ? COL_GRAY_LIGHT : COL_GRAY_DARK;
-            end
-        end else if (quetzal_s1 != 2'b00) begin
-            case (quetzal_s1)
-                2'b01:   pixel_color = COL_GRASS;
-                2'b10:   pixel_color = COL_RED;
-                2'b11:   pixel_color = COL_GOLD;
-                default: pixel_color = COL_SKY;
-            endcase
-        end else if (tree_leaf_s1) begin
-            pixel_color = COL_PINE;
-        end else if (tree_trunk_s1) begin
-            pixel_color = COL_WOOD;
-        end else if (tikal_door_s1) begin
-            pixel_color = COL_BLACK;
-        end else if (tikal_step_s1) begin
-            pixel_color = COL_GRAY_LIGHT;
-        end else if (tikal_st_s1) begin
-            pixel_color = COL_GRAY_DARK;
-        end else if (tikal_bd_s1) begin
-            pixel_color = COL_GRAY_LIGHT;
-        end else if (flag_cr_s1) begin
-            pixel_color = COL_GOLD;
-        end else if (flag_wh_s1) begin
-            pixel_color = COL_WHITE;
-        end else if (flag_in_s1) begin
-            pixel_color = COL_WINDOW;
-        end else if (flag_pl_s1) begin
-            pixel_color = COL_GRAY_DARK;
-        end else if (arch_wh_s1) begin
-            pixel_color = COL_WHITE;
-        end else if (arch_rf_s1) begin
-            pixel_color = COL_BRONZE;
-        end else if (arch_bd_s1) begin
-            pixel_color = COL_GOLD;
-        end else if (sg_txt_s1) begin
-            pixel_color = COL_WHITE;
-        end else if (sg_brd_s1) begin
-            pixel_color = COL_GOLD;
-        end else if (sg_box_s1) begin
-            pixel_color = COL_ROBE;
-        end else if (bldg_rf_s1) begin
-            pixel_color = COL_WOOD;
-        end else if (bldg_str_s1) begin
-            pixel_color = COL_SKIN;
-        end else if (bldg_win_s1) begin
-            pixel_color = COL_GRAY_DARK;
-        end else if (bldg_in_s1) begin
-            pixel_color = COL_BRONZE;
-        end else if (volc_s1) begin
-            pixel_color = COL_VOLCANO;
-        end else if (cloud_s1) begin
-            pixel_color = COL_WHITE;
+        end else if (gear_pix) begin
+            fg_color_comb = (active_obs_lvl == 2'd2) ? (obs_chk ? COL_RED        : COL_GRAY_DARK) :
+                            (active_obs_lvl == 2'd1) ? (obs_chk ? COL_GOLD       : COL_GRAY_DARK) :
+                                                       (obs_chk ? COL_GRAY_LIGHT : COL_GRAY_DARK);
         end else begin
-            pixel_color = gover_s1 ? COL_SKY_OVER : COL_SKY;
+            fg_opaque_comb = 1'b0;
         end
     end
 
+    always @(*) begin
+        if (vpos >= GROUND_Y) begin
+            bg_color_comb = (vpos < GROUND_Y + 10'd12) ? COL_GRASS :
+                            stone_mortar               ? COL_GRAY_LIGHT : COL_GRAY_DARK;
+        end else if (quetzal_pix != 2'b00) begin
+            case (quetzal_pix)
+                2'b01:   bg_color_comb = COL_GRASS;
+                2'b10:   bg_color_comb = COL_RED;
+                2'b11:   bg_color_comb = COL_GOLD;
+                default: bg_color_comb = COL_SKY;
+            endcase
+        end else if (tree_l_leaf) begin
+            bg_color_comb = COL_PINE;
+        end else if (tree_l_trunk) begin
+            bg_color_comb = COL_WOOD;
+        end else if (tikal_door) begin
+            bg_color_comb = COL_BLACK;
+        end else if (tikal_step_line) begin
+            bg_color_comb = COL_GRAY_LIGHT;
+        end else if (tikal_stairs) begin
+            bg_color_comb = COL_GRAY_DARK;
+        end else if (tikal_body) begin
+            bg_color_comb = COL_GRAY_LIGHT;
+        end else if (flag_crest) begin
+            bg_color_comb = COL_GOLD;
+        end else if (flag_white) begin
+            bg_color_comb = COL_WHITE;
+        end else if (in_flag) begin
+            bg_color_comb = COL_WINDOW;
+        end else if (flag_pole) begin
+            bg_color_comb = COL_GRAY_DARK;
+        end else if (arch_clock || arch_trim) begin
+            bg_color_comb = COL_WHITE;
+        end else if (arch_roof) begin
+            bg_color_comb = COL_BRONZE;
+        end else if (arch_body || arch_turret) begin
+            bg_color_comb = COL_GOLD;
+        end else if (sign_text_pix) begin
+            bg_color_comb = COL_WHITE;
+        end else if (bldg_sign_border) begin
+            bg_color_comb = COL_GOLD;
+        end else if (bldg_sign_box) begin
+            bg_color_comb = COL_ROBE;
+        end else if (bldg_roof) begin
+            bg_color_comb = COL_WOOD;
+        end else if (bldg_stripe) begin
+            bg_color_comb = COL_SKIN;
+        end else if (bldg_door || bldg_window) begin
+            bg_color_comb = COL_GRAY_DARK;
+        end else if (in_building) begin
+            bg_color_comb = COL_BRONZE;
+        end else if (volcano_1 || volcano_2) begin
+            bg_color_comb = COL_VOLCANO;
+        end else if (cloud_1 || cloud_2 || cloud_3 || volcano_smoke) begin
+            bg_color_comb = COL_WHITE;
+        end else begin
+            bg_color_comb = game_over ? COL_SKY_OVER : COL_SKY;
+        end
+    end
+
+    reg       disp_s1;
+    reg       fg_opaque_s1;
+    reg [5:0] fg_color_s1;
+    reg [5:0] bg_color_s1;
+
+    wire [5:0] final_rgb = !disp_s1     ? COL_BLACK   :
+                           fg_opaque_s1 ? fg_color_s1 : bg_color_s1;
+
     always @(posedge clk) begin
         if (!rst_n) begin
-            R        <= 2'b00;
-            G        <= 2'b00;
-            B        <= 2'b00;
-            hsync_d2 <= 1'b1;
-            vsync_d2 <= 1'b1;
+            disp_s1      <= 1'b0;
+            fg_opaque_s1 <= 1'b0;
+            fg_color_s1  <= COL_BLACK;
+            bg_color_s1  <= COL_BLACK;
+            hsync_d1     <= 1'b1;
+            vsync_d1     <= 1'b1;
+            R            <= 2'b00;
+            G            <= 2'b00;
+            B            <= 2'b00;
+            hsync_d2     <= 1'b1;
+            vsync_d2     <= 1'b1;
         end else begin
-            R        <= pixel_color[5:4];
-            G        <= pixel_color[3:2];
-            B        <= pixel_color[1:0];
-            hsync_d2 <= hsync_d1;
-            vsync_d2 <= vsync_d1;
+            disp_s1      <= display_on;
+            fg_opaque_s1 <= fg_opaque_comb;
+            fg_color_s1  <= fg_color_comb;
+            bg_color_s1  <= bg_color_comb;
+            hsync_d1     <= hsync;
+            vsync_d1     <= vsync;
+            R            <= final_rgb[5:4];
+            G            <= final_rgb[3:2];
+            B            <= final_rgb[1:0];
+            hsync_d2     <= hsync_d1;
+            vsync_d2     <= vsync_d1;
         end
     end
 
